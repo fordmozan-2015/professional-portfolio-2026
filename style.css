@@ -1,0 +1,35 @@
+:root{font-family:"Geeza Pro","Noto Sans Arabic",Tahoma,Arial,sans-serif;color:#103630;background:#f8f7f2;line-height:1.55}
+*{box-sizing:border-box}
+body{margin:0}
+header{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding:1rem max(1rem,calc((100% - 72rem)/2));background:#102e29;color:white;white-space:nowrap}
+header strong{font-size:1.2rem}
+header span{color:#e3ede7}
+header b{margin-inline-start:auto;color:#e5c790}
+main{width:min(72rem,100% - 2rem);margin:1.2rem auto 2rem}
+nav,figcaption{display:flex;align-items:center;gap:.65rem}
+nav select{flex:1;min-width:0}
+button,select{font:inherit;min-height:44px;padding:.45rem .8rem;border:1px solid #9fb5a9;border-radius:.45rem;background:#fff;color:inherit}
+button{cursor:pointer}
+#next{background:#176b59;color:white;border-color:#176b59}
+button:disabled{opacity:.48;cursor:default}
+:focus-visible{outline:3px solid #b59155;outline-offset:3px}
+figure{margin:1rem 0;position:relative}
+#slide{width:100%;height:auto;display:block;border-radius:.45rem;background:#102e29;touch-action:pan-y pinch-zoom}
+figcaption{justify-content:space-between;margin-top:.5rem}
+details{border-top:1px solid #ccd9d2;padding:1rem 0}
+summary{cursor:pointer;font-weight:bold}
+#transcript p{max-width:66ch;margin:.55rem 0;white-space:pre-line}
+#index-links{position:absolute;inset:0 0 auto;aspect-ratio:16/9;pointer-events:none}
+#index-links a{position:absolute;inset-inline-start:39%;inset-inline-end:5%;height:8%;pointer-events:auto}
+#index-links a:hover,#index-links a:focus-visible{border:2px solid #b59155;background:#b591551c}
+figure:fullscreen{display:grid;place-content:center;margin:0;background:#102e29;color:#fff}
+figure:fullscreen #slide{width:min(100vw,calc((100dvh - 3.5rem)*16/9));border-radius:0}
+figure:fullscreen figcaption{padding-inline:.7rem}
+figure:fullscreen #index-links{display:none}
+@media(max-width:38rem){
+ header{gap:.15rem .5rem}
+ header span{order:3;width:100%;font-size:.88rem}
+ main{width:calc(100% - 1rem);margin-top:.7rem}
+ nav label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ button,select{padding:.4rem .55rem}
+}
