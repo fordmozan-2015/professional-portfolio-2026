@@ -68,7 +68,7 @@ function cover([title, ...lines]) {
   input.addEventListener('input', () => {
     const query = normalize(input.value);
     const found = query ? slides.map((page, index) => ({page, index}))
-      .filter(({page, index}) => index > 1 && normalize([page.title, ...page.text].join(' ')).includes(query)) : [];
+      .filter(({page, index}) => index > 1 && normalize([page.title, ...page.text, ...(page.items || []).map(item => Object.values(item).join(' '))].join(' ')).includes(query)) : [];
     first = found[0];
     results.replaceChildren(...found.map(({page, index}) => {
       const item = el('li');
@@ -107,10 +107,58 @@ function section(page, number) {
     block.append(el('h3', '', items[i * 2]), body(items[i * 2 + 1]));
     group.append(block);
   }
+  const note = items[count * 2];
+  return [el('h2', '', title), el('p', 'lead', lead), group, ...(note ? [el('p', 'source', note)] : []), pageFooter(number)];
+}
+
+const viewer = document.querySelector('#viewer');
+const viewerImage = viewer.querySelector('img');
+
+// زر يعرض صورة الوثيقة، وبالضغط يفتحها كبيرة قابلة للتكبير.
+function thumbnail(file, caption, className) {
+  const button = el('button', className);
+  button.type = 'button';
+  const image = el('img');
+  image.src = 'docs/' + file + '.jpg';
+  image.alt = caption;
+  image.loading = 'lazy';
+  button.append(image);
+  button.addEventListener('click', () => {
+    viewerImage.src = image.src;
+    viewerImage.alt = caption;
+    viewer.classList.remove('zoomed');
+    viewer.showModal();
+  });
+  return button;
+}
+
+function records(page, number) {
+  const [title, lead, summary] = page.text;
+  const list = el('ul', page.type);
+  page.items.forEach(item => {
+    const entry = el('li');
+    if (page.type === 'courses') {
+      const button = thumbnail(item.file, 'شهادة ' + item.name, 'course');
+      const words = el('span');
+      words.append(el('strong', '', item.name),
+        el('small', '', item.date + 'هـ، ' + item.hours + ' ساعة، ' + item.mode),
+        el('small', '', item.by));
+      button.append(words);
+      entry.append(button);
+    } else {
+      const shots = el('div', 'shots');
+      item.images.forEach(([file, caption]) => shots.append(thumbnail(file, caption, 'shot')));
+      entry.append(el('h3', '', item.name), el('small', '', item.date), el('p', '', item.about), shots);
+    }
+    list.append(entry);
+  });
+  return [el('h2', '', title), el('p', 'lead', lead), ...(summary ? [el('p', 'source', summary)] : []), list, pageFooter(number)];
+}
+
+function pageFooter(number) {
   const footer = el('footer');
   footer.append(el('span', '', 'ملف الإنجاز المهني 2026'), link(urlFor(1), '', 'الفهرس'), el('span', 'page', String(number).padStart(2, '0')));
-  const note = items[count * 2];
-  return [el('h2', '', title), el('p', 'lead', lead), group, ...(note ? [el('p', 'source', note)] : []), footer];
+  return footer;
 }
 
 function render() {
@@ -122,6 +170,7 @@ function render() {
   view.className = 'slide ' + (page.type === 'cover' || page.type === 'index' ? page.type : 'content');
   view.replaceChildren(...(page.type === 'cover' ? cover(page.text)
     : page.type === 'index' ? contentsPage(page.text[0])
+    : page.items ? records(page, current + 1)
     : section(page, current + 1)));
   contents.value = String(current);
   previous.disabled = current === 0;
@@ -129,6 +178,8 @@ function render() {
   document.querySelector('#position').textContent = (current + 1) + ' / ' + slides.length;
 }
 
+viewerImage.addEventListener('click', () => viewer.classList.toggle('zoomed'));
+viewer.querySelector('button').addEventListener('click', () => viewer.close());
 slides.forEach((page, index) => contents.add(new Option(page.title, index)));
 previous.addEventListener('click', () => go(current - 1));
 next.addEventListener('click', () => go(current + 1));
@@ -138,7 +189,7 @@ window.addEventListener('hashchange', () => {
   view.parentElement.scrollTop = 0;
 });
 document.addEventListener('keydown', event => {
-  if (event.target.closest('button,select,input,summary,a') || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (viewer.open || event.target.closest('button,select,input,summary,a') || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault();
     go(current + (event.key === 'ArrowLeft' ? 1 : -1));
